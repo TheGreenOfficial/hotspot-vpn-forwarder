@@ -66,6 +66,9 @@ releases/         prebuilt binaries + checksums
 make, install     build / install scripts
 ```
 
+## Tested Devices:
+Infinix GT 30 Pro
+
 ## Known limits
 * Shizuku must be restarted after each reboot (Android requirement).
 * Shizzi needs Android 11+, arm64. Devices with per-app/split-tunnel VPN settings may not be detected by Shizzi - turn those off in the VPN app.
