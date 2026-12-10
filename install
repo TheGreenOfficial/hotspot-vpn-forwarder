@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Install the built APK on a USB-connected phone. Finds adb by itself.
+set -e
+SELF="${BASH_SOURCE[0]}"; ROOT="$(cd -P "$(dirname "$SELF")" && pwd)"
+APK="$ROOT/vpn-forwarder.apk"
+[ -f "$APK" ] || { echo "No APK yet - run ./make first"; exit 1; }
+ADB=""
+for c in "${ANDROID_SDK_ROOT:-}/platform-tools/adb" "${ANDROID_HOME:-}/platform-tools/adb" "$ROOT/sdk/platform-tools/adb" \
+         "$HOME/Android/Sdk/platform-tools/adb" "$HOME/Library/Android/sdk/platform-tools/adb"; do
+    [ -x "$c" ] && { ADB="$c"; break; }
+done
+[ -z "$ADB" ] && command -v adb >/dev/null 2>&1 && ADB="$(command -v adb)"
+if [ -z "$ADB" ] && grep -qi microsoft /proc/version 2>/dev/null; then
+    # WSL: use the Windows adb.exe and hand it a Windows path
+    for c in /mnt/c/Users/*/AppData/Local/Android/Sdk/platform-tools/adb.exe; do [ -f "$c" ] && ADB="$c" && break; done
+    [ -n "$ADB" ] && APK="$(wslpath -w "$APK")"
+fi
+if [ -z "$ADB" ] && [ -x "$ROOT/sdk/cmdline-tools/latest/bin/sdkmanager" ]; then
+    "$ROOT/sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ROOT/sdk" "platform-tools"
+    ADB="$ROOT/sdk/platform-tools/adb"
+fi
+[ -n "$ADB" ] || { echo "adb not found. Just copy vpn-forwarder.apk to the phone and tap it."; exit 1; }
+echo "Using $ADB"
+"$ADB" install -r "$APK"
