@@ -66,7 +66,7 @@ releases/         prebuilt binaries + checksums
 make, install     build / install scripts
 ```
 
-## Tested Devices:
+## Tested Device
 Infinix GT 30 Pro
 
 ## Known limits
